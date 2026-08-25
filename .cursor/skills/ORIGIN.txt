@@ -1,0 +1,3 @@
+Vendored from https://github.com/yugash007/edu-agent-skills
+Installed with: npx edu-agent-skills install --agent cursor --scope project
+License: MIT (see LICENSE)
