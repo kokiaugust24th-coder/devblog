@@ -4,7 +4,7 @@ import { STAGE_XP } from './catalog'
 import { applyCare, applyTick, decideAction } from './simulation'
 import { createRng } from './rng'
 import { simulateBattle } from './battle'
-import { speakAs } from './narrator'
+import { speakAs, narrateAction } from './narrator'
 import { deserializeSave, serializeSave, type SaveBlob } from './save'
 import { dayNight, formatClock, TICK_MINUTES } from './catalog'
 
@@ -111,6 +111,13 @@ describe('narrator', () => {
       const line = speakAs(creature, 'おはよう', createRng(8))
       expect(line.length).toBeGreaterThan(2)
       expect(line).not.toMatch(/空薄|ひとめがり/)
+    })
+
+    it('writes logs as name plus fact', () => {
+      const creature = hatchLocal(8, 0)
+      expect(narrateAction(creature, 'eat', 'コアフードを食べた', createRng(1))).toBe(
+        `${creature.name}：コアフードを食べた`,
+      )
     })
 })
 

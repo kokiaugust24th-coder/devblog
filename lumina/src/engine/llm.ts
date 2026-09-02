@@ -59,11 +59,11 @@ export async function hatchWithLlm(settings: LlmSettings, seed: number, now: num
       {
         role: 'system',
         content:
-          'あなたは日本語のAI育成ゲームの孵化エンジンです。ユニークなコアを1体、JSONのみで返してください。キー: name(短い日本語名), species(種族), element(fire|water|volt|bloom|sky|shade|star|void), personality(2文), origin(2文), quirk(癖1文), voice(terse|poetic|polite|casual|archaic|glitched)。',
+          '日本語でコアを1体、JSONのみで返す。キー: name(短い名前), species, element(fire|water|volt|bloom|sky|shade|star|void), personality(性格1文), origin(出自1文), quirk(癖1文), voice(terse|poetic|polite|casual|archaic|glitched)。比喩は使わない。具体的な場所か出来事を書く。',
       },
       {
         role: 'user',
-        content: `seed=${seed}。既存の仮名は ${local.name}。もっと詩的で重複しにくい個体を。`,
+        content: `seed=${seed}。仮の名前は ${local.name}。別の個体に差し替えても通じる文は禁止。`,
       },
     ], 1)
     const json = extractJson(text)
@@ -121,7 +121,7 @@ export async function talkWithCore(
     const messages: ChatTurn[] = [
       {
         role: 'system',
-        content: `あなたは育成中のAIコア「${creature.name}」本人です。1〜3文、日本語、性格と話し方を厳守。メタ発言禁止。状態:\n${creatureCard(creature)}`,
+        content: `あなたは「${creature.name}」本人。日本語で1〜2文。比喩と「核」という言い方は使わない。状態:\n${creatureCard(creature)}`,
       },
       ...history.slice(-8).map((h) => ({
         role: (h.role === 'you' ? 'user' : 'assistant') as 'user' | 'assistant',
@@ -146,7 +146,7 @@ export async function narrateAdventureLlm(settings: LlmSettings, creature: Creat
     const text = await completeChat(settings, [
       {
         role: 'system',
-        content: '日本語で短い遠征日誌をJSONで返す。キー: title, body。bodyは4文以内。個体の性格を反映。',
+        content: '日本語で遠征結果をJSONで返す。キー: title, body。bodyは2文以内。起きた出来事だけ書く。',
       },
       { role: 'user', content: creatureCard(creature) },
     ], 0.95)

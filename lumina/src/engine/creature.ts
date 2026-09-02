@@ -187,7 +187,7 @@ export function hatchLocal(seed: number, now = 0): Creature {
         id: rng.id('mem-'),
         at: now,
         kind: 'event',
-        text: `孵化した。最初に覚えた温度は、槽の内側の静かな熱だった。`,
+        text: `孵化した`,
         weight: 3,
       },
     ],

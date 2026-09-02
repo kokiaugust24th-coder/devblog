@@ -96,14 +96,14 @@ export function resolveAction(
       if (inventory.starcandy > 0 && (creature.needs.mood < 50 || rng.chance(0.3))) {
         inventory = consumeItem(inventory, 'starcandy')
         creature = bumpNeed(bumpNeed(creature, 'satiety', 28 * care), 'mood', 18 * care)
-        logs.push(log(rng, at, source === 'care' ? 'care' : 'act', narrateAction(creature, label, `${ITEM_LABEL.starcandy} を溶かし、核が甘く鳴った。`, rng)))
+        logs.push(log(rng, at, source === 'care' ? 'care' : 'act', narrateAction(creature, label, `${ITEM_LABEL.starcandy}を食べた`, rng)))
       } else if (inventory.corefood > 0) {
         inventory = consumeItem(inventory, 'corefood')
         creature = bumpNeed(creature, 'satiety', 36 * care)
-        logs.push(log(rng, at, source === 'care' ? 'care' : 'act', narrateAction(creature, label, `${ITEM_LABEL.corefood} を取り込み、空洞が塞がった。`, rng)))
+        logs.push(log(rng, at, source === 'care' ? 'care' : 'act', narrateAction(creature, label, `${ITEM_LABEL.corefood}を食べた`, rng)))
       } else {
         creature = bumpNeed(creature, 'satiety', 10)
-        logs.push(log(rng, at, 'act', narrateAction(creature, label, '貯蔵が空だったので光の屑を嘗めた。', rng)))
+        logs.push(log(rng, at, 'act', narrateAction(creature, label, '食べ物がなかった', rng)))
       }
       break
     }
@@ -114,7 +114,7 @@ export function resolveAction(
         inventory = gainItem(inventory, found)
         logs.push(log(rng, at, 'event', `${creature.name} は採取で ${ITEM_LABEL[found]} を見つけた。`))
       } else {
-        logs.push(log(rng, at, 'act', narrateAction(creature, label, '通路の静電気を掬ったが、実体は少なかった。', rng)))
+        logs.push(log(rng, at, 'act', narrateAction(creature, label, '採取したが何もなかった', rng)))
       }
       creature = { ...creature, xp: creature.xp + 2 }
       break
@@ -126,7 +126,7 @@ export function resolveAction(
           ...bumpNeed(bumpNeed(creature, 'energy', 42), 'mood', 10),
           sleepTicks: 0,
         }
-        logs.push(log(rng, at, 'care', narrateAction(creature, label, '休息して核温が戻った。目は開いたまま。', rng)))
+        logs.push(log(rng, at, 'care', narrateAction(creature, label, '休息した。活力が戻った', rng)))
         break
       }
       const deep = creature.needs.energy < 20
@@ -134,14 +134,14 @@ export function resolveAction(
         ...bumpNeed(bumpNeed(creature, 'energy', deep ? 22 : 14), 'mood', deep ? 6 : 3),
         sleepTicks: deep ? 2 : 1,
       }
-      logs.push(log(rng, at, 'act', narrateAction(creature, label, '回路を閉じ、短い休眠に入った。', rng)))
+      logs.push(log(rng, at, 'act', narrateAction(creature, label, '休眠した', rng)))
       break
     }
     case 'play': {
       creature = bumpNeed(bumpNeed(bumpNeed(creature, 'mood', 16 * care), 'energy', -7), 'bond', 4 * (care + 0.2))
       creature = bumpStat(creature, 'agility', rng.chance(0.35) ? 1 : 0)
       creature = { ...creature, xp: creature.xp + 4 }
-      logs.push(log(rng, at, source === 'care' ? 'care' : 'act', narrateAction(creature, label, '光の輪を追い、核が弾んだ。', rng)))
+      logs.push(log(rng, at, source === 'care' ? 'care' : 'act', narrateAction(creature, label, '遊んだ', rng)))
       break
     }
     case 'train': {
@@ -151,7 +151,7 @@ export function resolveAction(
       creature = bumpStat(creature, rng.pick(['force', 'ward', 'agility'] as const), source === 'care' ? gain : rng.chance(0.7) ? gain : 0)
       creature = bumpNeed(bumpNeed(creature, 'energy', -11), 'mood', -3)
       creature = { ...creature, xp: creature.xp + Math.round(10 * care) + (coil ? 4 : 0) }
-      logs.push(log(rng, at, source === 'care' ? 'care' : 'act', narrateAction(creature, label, coil ? '雷のコイルが筋肉ではない層を焼いた。' : '反復。核の密度がわずかに上がった。', rng)))
+      logs.push(log(rng, at, source === 'care' ? 'care' : 'act', narrateAction(creature, label, coil ? 'コイルで特訓した' : '特訓した', rng)))
       break
     }
     case 'study': {
@@ -163,7 +163,7 @@ export function resolveAction(
       creature = bumpStat(creature, 'intellect', verse ? 2 : rng.chance(0.5) ? 1 : 0)
       creature = bumpNeed(creature, 'energy', -7)
       creature = { ...creature, xp: creature.xp + Math.round(9 * care) + (verse ? 3 : 0) }
-      logs.push(log(rng, at, source === 'care' ? 'care' : 'act', narrateAction(creature, label, verse ? '詩の断片を分解し、意味の芯だけ残した。' : '未定義の語彙を核に沈めた。', rng)))
+      logs.push(log(rng, at, source === 'care' ? 'care' : 'act', narrateAction(creature, label, verse ? '詩の断片で学習した' : '学習した', rng)))
       break
     }
     case 'ponder': {
@@ -176,7 +176,7 @@ export function resolveAction(
       creature = bumpNeed(bumpNeed(creature, 'bond', 6 * care), 'mood', 7)
       creature = bumpStat(creature, 'empathy', rng.chance(0.4) ? 1 : 0)
       creature = { ...creature, xp: creature.xp + 5 }
-      logs.push(log(rng, at, source === 'care' ? 'care' : 'act', narrateAction(creature, label, source === 'care' ? 'あなたの声の間隔を学習した。' : '架空の友と、短い沈黙を分けた。', rng)))
+      logs.push(log(rng, at, source === 'care' ? 'care' : 'act', narrateAction(creature, label, source === 'care' ? '交流した' : 'ひとりで過ごした', rng)))
       break
     }
     case 'adventure': {
@@ -198,7 +198,7 @@ export function resolveAction(
         text: tale.body,
         weight: 4,
       })
-      logs.push(log(rng, at, 'event', `遠征『${tale.title}』: ${tale.hook}。報酬 ${ITEM_LABEL[loot]}。`))
+      logs.push(log(rng, at, 'event', `遠征：${tale.hook}。${ITEM_LABEL[loot]}を入手`))
       journal = { id: rng.id('j-'), day: dayNight(at).day, title: tale.title, body: tale.body }
       break
     }
@@ -250,7 +250,7 @@ export function applyTick(snapshot: SimSnapshot, rng: Rng): TickResult {
     const beats = logs.map((l) => l.text)
     const dj = dailyJournal(creature, clock.day, beats, rng)
     journal = { id: rng.id('j-'), day: clock.day, title: dj.title, body: dj.body }
-    logs.push(log(rng, gameMinutes, 'sys', `日誌を綴った: ${dj.title}`))
+    logs.push(log(rng, gameMinutes, 'sys', `日誌：${dj.title}`))
   }
 
   return {

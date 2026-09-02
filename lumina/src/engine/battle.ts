@@ -12,14 +12,7 @@ function strike(atk: Creature, def: Creature, rng: ReturnType<typeof createRng>)
   const base = atk.stats.force * 1.1 + atk.stats.intellect * 0.55 + atk.stats.agility * 0.35
   const soak = def.stats.ward * 0.8 + def.stats.agility * 0.25
   const dmg = Math.max(2, Math.round((base - soak * 0.45) * rng.float(0.75, 1.18) * (crit ? 1.55 : 1)))
-  const move = rng.pick([
-    `${atk.element}核撃`,
-    'ことばの刃',
-    '軌道斬り',
-    '沈黙突き',
-    '共鳴バースト',
-    '影縫い',
-  ])
+  const move = rng.pick(['打撃', '突進', '射撃', '反撃', '連打', '一閃'])
   return { dmg: crit ? dmg : dmg, move: crit ? `臨界${move}` : move }
 }
 
@@ -53,7 +46,7 @@ export function simulateBattle(you: Creature, seed: number): BattleResult {
       else hpA = clamp(hpA - hit.dmg, 0, capA)
       turns.push({
         actor: actor.name,
-        text: `${battleLine(actor.name, hit.move, rng)} ${hit.dmg} 損傷。`,
+        text: `${battleLine(actor.name, hit.move, rng)} ${hit.dmg}`,
         hpA,
         hpB,
       })
@@ -67,10 +60,10 @@ export function simulateBattle(you: Creature, seed: number): BattleResult {
   const xp = winner === 'you' ? 18 + Math.round(powerScore(rival.stats) / 12) : winner === 'draw' ? 8 : 6
   const summary =
     winner === 'you'
-      ? `${you.name} が核を開いたまま立ち、${rival.name} は霧に戻った。`
+      ? `${you.name}が勝った。相手は${rival.name}。`
       : winner === 'rival'
-        ? `${rival.name} の方が、今日の沈黙が厚かった。`
-        : `二つの核は同時に光を畳んだ。決着は翌日に持ち越し。`
+        ? `${rival.name}が勝った。`
+        : `引き分け。`
 
   return { rival, winner, turns, xp, summary }
 }
