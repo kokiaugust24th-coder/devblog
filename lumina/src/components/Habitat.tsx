@@ -249,10 +249,10 @@ export function Habitat({ onSettings }: { onSettings: () => void }) {
           <div className="arena">
             <p>核同士の短い衝突。勝敗は数値と乱数、実況は語り部が書く。</p>
             {arenaNotice && <p className="banner">{arenaNotice}</p>}
-            <button type="button" className="primary" onClick={runArena} disabled={mood === 'asleep'}>
+            <button type="button" className="primary" onClick={runArena}>
               闘技を開始
             </button>
-            {mood === 'asleep' && <p className="hint">休眠中は闘技できない。目覚めるのを待つか休息を終えて。</p>}
+            {mood === 'asleep' && <p className="hint">休眠中でも強行できる。休息すると活力が戻る。</p>}
             {battle && (
               <div className="battle">
                 <h3>

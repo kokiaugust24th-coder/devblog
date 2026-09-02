@@ -414,11 +414,9 @@ export async function sendTalk() {
 export function runArena() {
   if (!state.creature) return
   if (state.creature.sleepTicks > 0) {
-    state = { ...state, arenaNotice: `${state.creature.name} は休眠中。目覚めてから闘技を。`, panel: 'arena', toast: '休眠中は闘技できない' }
-    emit()
-    return
+    state.creature = { ...state.creature, sleepTicks: 0 }
   }
-  if (state.creature.needs.energy < 12) {
+  if (state.creature.needs.energy < 8) {
     state = { ...state, arenaNotice: '活力が足りない。休息してからもう一度。', panel: 'arena', toast: '闘技するには活力が足りない' }
     emit()
     return

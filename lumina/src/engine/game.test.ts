@@ -55,6 +55,19 @@ describe('simulation', () => {
     expect(counts.train).toBeGreaterThan(20)
   })
 
+  it('player rest wakes the core and restores energy', () => {
+    const creature = hatchLocal(3, 0)
+    creature.needs.energy = 5
+    creature.sleepTicks = 3
+    const result = applyCare(
+      { creature, inventory: emptyInventory(), policy: 'rest', gameMinutes: 100 },
+      'sleep',
+      3,
+    )
+    expect(result.snapshot.creature.sleepTicks).toBe(0)
+    expect(result.snapshot.creature.needs.energy).toBeGreaterThan(30)
+  })
+
   it('care feeding restores satiety when food exists', () => {
     const creature = hatchLocal(3, 0)
     creature.needs.satiety = 20

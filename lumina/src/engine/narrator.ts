@@ -37,7 +37,7 @@ export function speakAs(creature: Creature, topic: string, rng: Rng): string {
 
   let core: string
   if (hungry && rng.chance(0.7)) {
-    core = rng.pick([`お腹が空いた`, `${word}をひとかけら欲しい`, `貯蔵が薄い`])
+    core = rng.pick([`お腹が空いた`, `${word}が欲しい`, `何か食べたい`])
   } else if (tired && rng.chance(0.6)) {
     core = rng.pick([`少し眠い`, `回路を閉じたい`, `暗くして`])
   } else if (upset && rng.chance(0.65)) {
@@ -97,7 +97,7 @@ function voiceWrap(creature: Creature, core: string, rng: Rng): string {
     case 'casual':
       return `${core}${e}`
     case 'archaic':
-      return `${core.replace('わたし', '我').replace(creature.name, '我')}${e}`
+      return `${core.replace('わたし', '我')}${rng.pick(['。', 'なり。'])}`
     case 'glitched':
       return `${core}${rng.chance(0.4) ? ' …〓' : ''}${e}`
   }

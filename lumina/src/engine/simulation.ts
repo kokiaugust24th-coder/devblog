@@ -120,13 +120,21 @@ export function resolveAction(
       break
     }
     case 'sleep': {
-      const deep = inventory.cocoon > 0 && (source === 'care' || creature.needs.energy < 20)
-      if (deep && inventory.cocoon > 0 && source === 'care') inventory = consumeItem(inventory, 'cocoon')
-      creature = {
-        ...bumpNeed(bumpNeed(creature, 'energy', deep ? 28 : 14), 'mood', deep ? 8 : 3),
-        sleepTicks: deep ? 3 : Math.max(creature.sleepTicks, 2),
+      if (source === 'care') {
+        if (inventory.cocoon > 0 && creature.needs.energy < 40) inventory = consumeItem(inventory, 'cocoon')
+        creature = {
+          ...bumpNeed(bumpNeed(creature, 'energy', 42), 'mood', 10),
+          sleepTicks: 0,
+        }
+        logs.push(log(rng, at, 'care', narrateAction(creature, label, '休息して核温が戻った。目は開いたまま。', rng)))
+        break
       }
-      logs.push(log(rng, at, source === 'care' ? 'care' : 'act', narrateAction(creature, label, deep ? '霧の繭に包まれ、深い層へ潜った。' : 'まぶたではなく、回路を閉じた。', rng)))
+      const deep = creature.needs.energy < 20
+      creature = {
+        ...bumpNeed(bumpNeed(creature, 'energy', deep ? 22 : 14), 'mood', deep ? 6 : 3),
+        sleepTicks: deep ? 2 : 1,
+      }
+      logs.push(log(rng, at, 'act', narrateAction(creature, label, '回路を閉じ、短い休眠に入った。', rng)))
       break
     }
     case 'play': {
