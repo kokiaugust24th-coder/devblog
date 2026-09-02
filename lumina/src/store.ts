@@ -43,6 +43,7 @@ export type GameState = {
   toast: string | null
   battle: BattleResult | null
   talkDraft: string
+  arenaNotice: string | null
 }
 
 type Listener = () => void
@@ -110,6 +111,7 @@ let state: GameState = saved
       toast: null,
       battle: null,
       talkDraft: '',
+      arenaNotice: null,
     }
   : {
       screen: 'title',
@@ -126,6 +128,7 @@ let state: GameState = saved
       toast: null,
       battle: null,
       talkDraft: '',
+      arenaNotice: null,
     }
 
 export function getState(): GameState {
@@ -410,8 +413,13 @@ export async function sendTalk() {
 
 export function runArena() {
   if (!state.creature) return
-  if (state.creature.needs.energy < 20) {
-    state = { ...state, toast: '闘技するには活力が足りない', panel: 'arena' }
+  if (state.creature.sleepTicks > 0) {
+    state = { ...state, arenaNotice: `${state.creature.name} は休眠中。目覚めてから闘技を。`, panel: 'arena', toast: '休眠中は闘技できない' }
+    emit()
+    return
+  }
+  if (state.creature.needs.energy < 12) {
+    state = { ...state, arenaNotice: '活力が足りない。休息してからもう一度。', panel: 'arena', toast: '闘技するには活力が足りない' }
     emit()
     return
   }
@@ -421,7 +429,7 @@ export function runArena() {
     xp: state.creature.xp + battle.xp,
     needs: {
       ...state.creature.needs,
-      energy: Math.max(0, state.creature.needs.energy - 14),
+      energy: Math.max(0, state.creature.needs.energy - 10),
       mood:
         battle.winner === 'you'
           ? Math.min(100, state.creature.needs.mood + 10)
@@ -441,11 +449,14 @@ export function runArena() {
     kind: 'battle',
     text: `闘技場: vs ${battle.rival.name} — ${battle.summary} (+${battle.xp} XP)`,
   }
+  const outcome = battle.winner === 'you' ? '勝利' : battle.winner === 'rival' ? '敗北' : '引き分け'
   state = {
     ...state,
     creature,
     battle,
     panel: 'arena',
+    arenaNotice: `${outcome}  vs ${battle.rival.name}`,
+    toast: `闘技 ${outcome}`,
     logs: [...state.logs, battleLog].slice(-160),
   }
   persist()

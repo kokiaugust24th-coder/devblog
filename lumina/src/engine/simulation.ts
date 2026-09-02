@@ -29,21 +29,21 @@ function gainItem(inv: Inventory, id: ItemId, n = 1): Inventory {
 function bumpNeed(creature: Creature, key: keyof Creature['needs'], delta: number): Creature {
   return {
     ...creature,
-    needs: { ...creature.needs, [key]: clamp(creature.needs[key] + delta) },
+    needs: { ...creature.needs, [key]: clamp(Math.round((creature.needs[key] + delta) * 10) / 10) },
   }
 }
 
 function bumpStat(creature: Creature, key: keyof Creature['stats'], delta: number): Creature {
   return {
     ...creature,
-    stats: { ...creature.stats, [key]: Math.max(1, creature.stats[key] + delta) },
+    stats: { ...creature.stats, [key]: Math.max(1, creature.stats[key] + Math.round(delta)) },
   }
 }
 
 export function decideAction(creature: Creature, policy: PolicyId, inventory: Inventory, rng: Rng): ActionId {
   if (creature.adventuring > 0) return 'ponder'
   if (creature.sleepTicks > 0) return 'sleep'
-  if (creature.needs.satiety < 24) return inventory.corefood > 0 || inventory.starcandy > 0 ? 'eat' : 'forage'
+  if (creature.needs.satiety < 36) return inventory.corefood > 0 || inventory.starcandy > 0 ? 'eat' : 'forage'
   if (creature.needs.energy < 16) return 'sleep'
   if (creature.needs.mood < 22 && policy !== 'train') return 'play'
 
@@ -139,8 +139,8 @@ export function resolveAction(
     case 'train': {
       const coil = inventory.coil > 0 && (source === 'care' || rng.chance(0.2))
       if (coil && source === 'care') inventory = consumeItem(inventory, 'coil')
-      const gain = (coil ? 2 : 1) * care
-      creature = bumpStat(creature, rng.pick(['force', 'ward', 'agility'] as const), gain)
+      const gain = coil ? 2 : 1
+      creature = bumpStat(creature, rng.pick(['force', 'ward', 'agility'] as const), source === 'care' ? gain : rng.chance(0.7) ? gain : 0)
       creature = bumpNeed(bumpNeed(creature, 'energy', -11), 'mood', -3)
       creature = { ...creature, xp: creature.xp + Math.round(10 * care) + (coil ? 4 : 0) }
       logs.push(log(rng, at, source === 'care' ? 'care' : 'act', narrateAction(creature, label, coil ? '雷のコイルが筋肉ではない層を焼いた。' : '反復。核の密度がわずかに上がった。', rng)))

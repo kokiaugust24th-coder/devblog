@@ -92,11 +92,13 @@ describe('battle', () => {
 })
 
 describe('narrator', () => {
-  it('speaks in the core voice without being empty', () => {
-    const creature = hatchLocal(8, 0)
-    const line = speakAs(creature, '今日の光', createRng(8))
-    expect(line.length).toBeGreaterThan(4)
-  })
+    it('returns readable Japanese without mid-word cuts', () => {
+      const creature = hatchLocal(8, 0)
+      creature.needs.satiety = 10
+      const line = speakAs(creature, 'おはよう', createRng(8))
+      expect(line.length).toBeGreaterThan(2)
+      expect(line).not.toMatch(/空薄|ひとめがり/)
+    })
 })
 
 describe('save', () => {

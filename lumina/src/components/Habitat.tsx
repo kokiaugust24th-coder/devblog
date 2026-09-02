@@ -72,6 +72,7 @@ export function Habitat({ onSettings }: { onSettings: () => void }) {
   const toast = useGame((s) => s.toast)
   const battle = useGame((s) => s.battle)
   const draft = useGame((s) => s.talkDraft)
+  const arenaNotice = useGame((s) => s.arenaNotice)
   const logEnd = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -151,14 +152,14 @@ export function Habitat({ onSettings }: { onSettings: () => void }) {
             <Meter label="絆" value={creature.needs.bond} accent="#b8f27a" />
           </div>
           <dl className="stats">
-            <div><dt>体力</dt><dd>{creature.stats.vitality}</dd></div>
-            <div><dt>攻撃</dt><dd>{creature.stats.force}</dd></div>
-            <div><dt>防御</dt><dd>{creature.stats.ward}</dd></div>
-            <div><dt>速さ</dt><dd>{creature.stats.agility}</dd></div>
-            <div><dt>知性</dt><dd>{creature.stats.intellect}</dd></div>
-            <div><dt>感応</dt><dd>{creature.stats.empathy}</dd></div>
+            <div><dt>体力</dt><dd>{Math.round(creature.stats.vitality)}</dd></div>
+            <div><dt>攻撃</dt><dd>{Math.round(creature.stats.force)}</dd></div>
+            <div><dt>防御</dt><dd>{Math.round(creature.stats.ward)}</dd></div>
+            <div><dt>速さ</dt><dd>{Math.round(creature.stats.agility)}</dd></div>
+            <div><dt>知性</dt><dd>{Math.round(creature.stats.intellect)}</dd></div>
+            <div><dt>感応</dt><dd>{Math.round(creature.stats.empathy)}</dd></div>
             <div><dt>Lv</dt><dd>{creature.level}</dd></div>
-            <div><dt>XP</dt><dd>{creature.xp}</dd></div>
+            <div><dt>XP</dt><dd>{Math.round(creature.xp)}</dd></div>
           </dl>
           <div className="inv">
             {(Object.keys(ITEM_LABEL) as (keyof typeof ITEM_LABEL)[]).map((id) => (
@@ -247,9 +248,11 @@ export function Habitat({ onSettings }: { onSettings: () => void }) {
         {panel === 'arena' && (
           <div className="arena">
             <p>核同士の短い衝突。勝敗は数値と乱数、実況は語り部が書く。</p>
+            {arenaNotice && <p className="banner">{arenaNotice}</p>}
             <button type="button" className="primary" onClick={runArena} disabled={mood === 'asleep'}>
               闘技を開始
             </button>
+            {mood === 'asleep' && <p className="hint">休眠中は闘技できない。目覚めるのを待つか休息を終えて。</p>}
             {battle && (
               <div className="battle">
                 <h3>

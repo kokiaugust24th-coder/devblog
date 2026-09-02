@@ -254,6 +254,12 @@ input, select {
 .arena li { margin-bottom: 0.35rem; }
 .arena small { display: block; color: var(--dim); }
 .summary { color: var(--gold); }
+.banner {
+  color: var(--gold);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin: 0.2rem 0 0.6rem;
+}
 
 .creature-stage { position: relative; display: grid; justify-items: center; }
 .creature-stage svg { overflow: visible; }

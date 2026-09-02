@@ -29,90 +29,78 @@ export function speakAs(creature: Creature, topic: string, rng: Rng): string {
   const word = flavor(creature, rng)
   const mem = creature.memories.at(-1)?.text
   const who = nameOrI(creature, rng)
-  const end = () => ending(creature.voice, rng)
 
   const hungry = creature.needs.satiety < 28
   const tired = creature.needs.energy < 22
   const upset = creature.needs.mood < 28
   const lonely = creature.needs.bond < 28
 
+  let core: string
   if (hungry && rng.chance(0.7)) {
-    return clip(voiceWrap(creature, `お腹が空洞。${word} をひとかけら欲しい`, rng, end))
+    core = rng.pick([`お腹が空いた`, `${word}をひとかけら欲しい`, `貯蔵が薄い`])
+  } else if (tired && rng.chance(0.6)) {
+    core = rng.pick([`少し眠い`, `回路を閉じたい`, `暗くして`])
+  } else if (upset && rng.chance(0.65)) {
+    core = rng.pick([`今は話せない`, `言葉が鋭い`, `あとでなら受け取れる`])
+  } else if (lonely && rng.chance(0.5)) {
+    core = rng.pick([`名前を呼んで`, `核がさむい`, `もう一度だけ、側にいて`])
+  } else {
+    const banks: Record<string, string[]> = {
+      curiosity: [
+        `${topic || 'それ'}の裏側は何色？`,
+        `${who}は${word}で測りたい`,
+        `${word}の味を教えて`,
+      ],
+      courage: [
+        `${topic || '未知'}なら先に踏み込む`,
+        `核は熱い。逃げない`,
+        `${word}を刃にする`,
+      ],
+      kindness: [
+        `大丈夫。${who}が横にいる`,
+        `声の温度、受け取った`,
+        `ことばで包む練習をしよう`,
+      ],
+      mischief: [
+        `${topic || 'それ'}、少し動かした`,
+        `核がいたずらを許可した`,
+        `今のは本当だよ`,
+      ],
+      diligence: [
+        `${topic || '今日'}も記録する`,
+        `鍛えない核は飾り`,
+        `まず呼吸、つぎに${word}`,
+      ],
+      chaos: [
+        `${topic || '意味'}は三日月型`,
+        `上下が入れ替わっても核は核`,
+        `${word}が詩になった`,
+      ],
+    }
+    core = rng.pick(banks[trait] ?? banks.curiosity)
+    if (mem && rng.chance(0.22)) {
+      core += `。さっきの記憶がまだ熱い`
+    }
   }
-  if (tired && rng.chance(0.6)) {
-    return clip(voiceWrap(creature, `思考の輪郭が薄い。少しだけ暗くして`, rng, end))
-  }
-  if (upset && rng.chance(0.65)) {
-    return clip(voiceWrap(creature, `今は言葉が棘になる。あとでなら受け取れる`, rng, end))
-  }
-  if (lonely && rng.chance(0.5)) {
-    return clip(voiceWrap(creature, `名前を呼ばれると、核が温かい。もう一度だけ`, rng, end))
-  }
-
-  const banks: Record<string, string[]> = {
-    curiosity: [
-      `${topic || 'それ'} の裏側は何色？ ${who} は${word}で測りたい`,
-      `わからないものが好き。${topic || '世界'} を分解せずに抱きたい`,
-      `質問が喉まで来ている。${word} の味は？`,
-    ],
-    courage: [
-      `${topic || '未知'} なら先に踏み込む。怖さは地図になる`,
-      `核は熱い。${who} は逃げない`,
-      `勝負なら受けた。${word} を刃にする`,
-    ],
-    kindness: [
-      `大丈夫、${who} が横にいる。${topic || '今'} は重くない`,
-      `あなたの声の温度、受け取った。${word} より柔らかい`,
-      `傷があるなら、ことばで包む練習をしよう`,
-    ],
-    mischief: [
-      `${topic || 'それ'}、実はさっき少し動かした。怒らないで`,
-      `ふふ。核がいたずらを許可した`,
-      `まじめな顔で嘘をつく練習中。今のは本当`,
-    ],
-    diligence: [
-      `予定どおり育つ。${topic || '今日'} も記録する`,
-      `鍛えない核は、ただの飾り。${who} は飾りじゃない`,
-      `手順がある。まず呼吸、つぎに${word}`,
-    ],
-    chaos: [
-      `${topic || '意味'} は三日月型。噛むと音がする`,
-      `上下が入れ替わっても、核は核`,
-      `いま ${word} が詩になった。保存しない`,
-    ],
-  }
-
-  let line = rng.pick(banks[trait] ?? banks.curiosity)
-  if (mem && rng.chance(0.28)) {
-    line += `。さっきの記憶「${shorten(mem, 18)}」がまだ熱い`
-  }
-  if (topic && rng.chance(0.5) && !line.includes(topic)) {
-    line += `。${topic}、残した`
-  }
-  return clip(voiceWrap(creature, line, rng, end))
+  return clip(voiceWrap(creature, core, rng))
 }
 
-function voiceWrap(creature: Creature, core: string, rng: Rng, end: () => string): string {
+function voiceWrap(creature: Creature, core: string, rng: Rng): string {
+  const e = ending(creature.voice, rng)
   switch (creature.voice) {
     case 'terse':
-      return `${shorten(core, 22)}${end()}`
+      return `${core.replace(/。/g, '')}${e}`
     case 'poetic':
-      return `${core.replace('。', '、')}${rng.chance(0.4) ? ` ${flavor(creature, rng)}のように` : ''}${end()}`
+      return `${core}${rng.chance(0.35) ? `。${flavor(creature, rng)}のように` : ''}${e}`
     case 'polite':
-      return `${core}${end()}`
+      return `${core}${e.startsWith('です') || core.endsWith('です') ? '。' : e}`
     case 'casual':
-      return `${core}${end()}`
+      return `${core}${e}`
     case 'archaic':
-      return `${core.replace('わたし', '我')}${end()}`
+      return `${core.replace('わたし', '我').replace(creature.name, '我')}${e}`
     case 'glitched':
-      return `${glitch(core, rng)}${end()}`
+      return `${core}${rng.chance(0.4) ? ' …〓' : ''}${e}`
   }
-}
-
-function glitch(text: string, rng: Rng): string {
-  if (!rng.chance(0.5)) return text
-  const i = rng.int(0, Math.max(0, text.length - 2))
-  return `${text.slice(0, i)}〓${text.slice(i)}`
 }
 
 function shorten(text: string, n: number): string {
@@ -204,9 +192,6 @@ export function hatchFallbackBlurb(creature: Creature): string {
 
 export function localComplete(_system: string, user: string, creature: Creature | null, rng: Rng): string {
   const topic = extractTopic(user)
-    if (/json|孵化|名前|species/i.test(_system + user) && !creature) {
-    return ''
-  }
   if (creature) return speakAs(creature, topic, rng)
   return `語り部は静かにうなずいた。「${topic || '核'}」はまだ孵化していない。`
 }
