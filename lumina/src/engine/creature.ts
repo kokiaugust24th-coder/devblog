@@ -239,11 +239,11 @@ export function evolveIfNeeded(creature: Creature, rng: Rng, at: number): { crea
   }
   const soulExtra =
     stage === 'bloom'
-      ? '輪郭がことばを覚え、影が少し遅れてついてくるようになった。'
+      ? '見た目が少し複雑になり、ステータスが上がった。'
       : stage === 'awake'
-        ? '内側の核が問いを持ち、世界を一方的に受け取らなくなった。'
-        : '名づけられない層が開き、沈黙自体が器官になった。'
-  const blurb = `${creature.name} は ${stageLabelSafe(stage)} へ進化した。${soulExtra}`
+        ? 'レベルが上がり、ステータスが底上げされた。'
+        : '最終段階。ステータスがさらに上がった。'
+  const blurb = `${creature.name} が ${stageLabelSafe(stage)} になった。${soulExtra}`
   const mem: Creature['memories'][number] = {
     id: rng.id('mem-'),
     at,

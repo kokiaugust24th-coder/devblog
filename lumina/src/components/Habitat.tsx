@@ -221,7 +221,7 @@ export function Habitat({ onSettings }: { onSettings: () => void }) {
               <input
                 value={draft}
                 onChange={(e) => setTalkDraft(e.target.value)}
-                placeholder={`${creature.name} にことばを渡す`}
+                placeholder={`${creature.name} に話す`}
                 disabled={Boolean(busy)}
               />
               <button type="submit" className="primary" disabled={Boolean(busy) || !draft.trim()}>
@@ -247,7 +247,7 @@ export function Habitat({ onSettings }: { onSettings: () => void }) {
 
         {panel === 'arena' && (
           <div className="arena">
-            <p>核同士の短い衝突。勝敗は数値と乱数、実況は語り部が書く。</p>
+            <p>ステータスと乱数で勝敗が決まる。ログは自動で出る。</p>
             {arenaNotice && <p className="banner">{arenaNotice}</p>}
             <button type="button" className="primary" onClick={runArena}>
               闘技を開始

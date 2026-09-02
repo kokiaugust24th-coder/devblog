@@ -163,7 +163,7 @@ export function setPolicy(policy: GameSettings['policy']) {
   state = { ...state, settings: { ...state.settings, policy } }
   persistSettings()
   persist()
-  sys(`育成方針を「${policyLabel(policy)}」に切り替えた。核が新しい予定を組みはじめる。`)
+  sys(`方針を「${policyLabel(policy)}」にした`)
   emit()
 }
 
@@ -204,7 +204,7 @@ export async function startHatch() {
     ...state,
     screen: 'hatch',
     hatch: { status: 'working', source: 'local', creature: null, error: null },
-    busy: '核を孵化しています…',
+    busy: '孵化しています',
   }
   emit()
   const seed = randomSeed()
@@ -233,7 +233,7 @@ export function acceptHatch() {
         id: rng.id('log-'),
         at: creature.bornAt,
         kind: 'evolve',
-        text: `${creature.name}（${creature.species} / ${ELEMENT_LABEL[creature.element]}）が孵化した。語り部: ${state.hatch.source === 'llm' ? '外部LLM' : '内蔵'}。`,
+        text: `${creature.name}（${creature.species} / ${ELEMENT_LABEL[creature.element]}）が孵化した。命名: ${state.hatch.source === 'llm' ? 'LLM' : '内蔵'}。`,
       },
       {
         id: rng.id('log-'),
@@ -255,13 +255,13 @@ export function acceptHatch() {
         id: rng.id('c-'),
         at: creature.bornAt,
         role: 'sys',
-        text: `${creature.name} の核回線が開いた。ことばを渡すと、育ち方が変わる。`,
+        text: `${creature.name} に話しかけられる。返信すると絆とXPが増える。`,
       },
     ],
     panel: 'log',
     battle: null,
     hatch: { status: 'idle', source: 'local', creature: null, error: null },
-    toast: `${creature.name} が目を覚ました`,
+    toast: `${creature.name} が孵化した`,
   }
   persist()
   emit()
@@ -361,7 +361,7 @@ export async function sendTalk() {
     ...state,
     talkDraft: '',
     chat: [...state.chat, youMsg],
-    busy: `${speaker.name} がことばを組み立てている…`,
+    busy: `${speaker.name} が返事を書いています`,
     panel: 'talk',
   }
   emit()

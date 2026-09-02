@@ -1,7 +1,5 @@
 # devblog
 
-devblog auto-publish pipeline output (managed by tools/devblog in modern-cloud-infra)
+devblog の公開用リポジトリ。
 
-## Lumina
-
-[`lumina/`](./lumina) に LLM 対応の自動AI育成ゲーム「ルミナ孵化場」があります。遊び方は [lumina/README.md](./lumina/README.md) を見てください。
+`lumina/` はブラウザ向けの自動育成ゲーム。起動は [lumina/README.md](./lumina/README.md)。

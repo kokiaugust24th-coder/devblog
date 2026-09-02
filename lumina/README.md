@@ -1,45 +1,39 @@
-# LUMINA — ルミナ孵化場
+# LUMINA
 
-LLM（または内蔵語り部）で育つ、自動AI育成ゲームです。
+ブラウザで動く自動育成ゲーム。APIキーなしで遊べる。キーを入れると会話と命名がLLMになる。
 
-コアは方針に従って自分で食べ、休み、鍛え、遠征し、ことばを残します。あなたは世話と対話と闘技で干渉できます。OpenAI互換のAPIキーがあれば、核の命名・会話・遠征日誌を外部LLMに渡せます。キーが無くても内蔵の性格エンジンで遊べます。
+## 30秒で見る
 
-## 遊び方
+| 項目 | 中身 |
+| --- | --- |
+| 起動 | `cd lumina && npm install && npm test && npm run dev` → http://127.0.0.1:5173 |
+| 遊び | 孵化 → 方針を選ぶ → 時間が進む → 給餌・対話・闘技 |
+| 保存 | ブラウザの localStorage |
+| テスト | `npm test`（Vitest 12件） |
 
-```bash
-cd lumina
-npm install
-npm test
-npm run dev
-```
+## レビュー順
 
-ブラウザで http://127.0.0.1:5173 を開きます。
+1. `src/engine/simulation.ts` 時間経過と行動
+2. `src/engine/creature.ts` 孵化と進化
+3. `src/components/` 画面
+4. `src/engine/llm.ts` 外部API。キーが空なら使わない
 
-1. 「新しいコアを孵化」
-2. 育成方針（自由 / 鍛錬 / 探究 / 社交 / 休息）を選ぶ
-3. 自動稼働のまま時間を進める。必要なら給餌・特訓・遠征・対話
-4. 設定から外部LLM（OpenAI / Groq / OpenRouter / Ollama など）を接続可能
-
-本番相当の静的配信:
-
-```bash
-npm run build
-npm start   # http://127.0.0.1:8787
-```
+触っていないもの: `articles/`、`published.jsonl`、既存の devblog ワークフロー。
 
 ## 外部LLM
 
-設定画面で「外部LLMを使う」を入れ、Base URL・モデル・APIキーを保存します。キーはブラウザの localStorage にだけ残り、同一オリジンの `/api/complete` プロキシ経由で上流へ送られます。
+設定で「外部LLMを使う」を入れる。キーはブラウザにだけ残る。`/api/complete` が上流へ中継する。
 
-| 例 | Base URL | モデル例 |
+| サービス | Base URL | モデル例 |
 | --- | --- | --- |
 | OpenAI | `https://api.openai.com/v1` | `gpt-4o-mini` |
 | Groq | `https://api.groq.com/openai/v1` | `llama-3.3-70b-versatile` |
 | OpenRouter | `https://openrouter.ai/api/v1` | `openai/gpt-4o-mini` |
 | Ollama | `http://127.0.0.1:11434/v1` | `llama3.1` |
 
-## テスト
+## 本番相当
 
 ```bash
-npm test
+npm run build
+npm start   # http://127.0.0.1:8787
 ```

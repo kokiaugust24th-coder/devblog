@@ -11,12 +11,12 @@ export function TitleScreen({ onSettings }: { onSettings: () => void }) {
   if (screen === 'hatch') {
     return (
       <section className="title-wrap hatch-wrap">
-        <p className="kicker">LUMINA NURSERY</p>
+        <p className="kicker">LUMINA</p>
         <h1>孵化</h1>
         {hatch.status === 'working' && (
           <div className="egg-spin" aria-live="polite">
             <div className="egg" />
-            <p>{busy ?? '核がことばを選んでいる…'}</p>
+            <p>{busy ?? '名前を決めています'}</p>
           </div>
         )}
         {hatch.status === 'ready' && hatch.creature && (
@@ -24,13 +24,13 @@ export function TitleScreen({ onSettings }: { onSettings: () => void }) {
             <CreatureView creature={hatch.creature} size={240} />
             <h2>{hatch.creature.name}</h2>
             <p className="species">
-              {hatch.creature.species} ／ {hatch.source === 'llm' ? '外部LLMが命名' : '内蔵語り部が命名'}
+              {hatch.creature.species} ／ {hatch.source === 'llm' ? 'LLMが命名' : '内蔵エンジンが命名'}
             </p>
             <p className="origin">{hatch.creature.origin}</p>
             <p className="personality">{hatch.creature.personality}</p>
             <div className="title-actions">
               <button className="primary" type="button" onClick={acceptHatch}>
-                育成をはじめる
+                はじめる
               </button>
               <button type="button" className="ghost" onClick={goTitle}>
                 戻る
@@ -44,26 +44,25 @@ export function TitleScreen({ onSettings }: { onSettings: () => void }) {
 
   return (
     <section className="title-wrap">
-      <p className="kicker">ことばで育ち、ひとりでに生きる</p>
+      <p className="kicker">自動育成ゲーム</p>
       <h1>
         LUMINA
         <span>ルミナ孵化場</span>
       </h1>
       <p className="lede">
-        自律するAIコアを孵化し、方針だけ渡して見守る育成シミュレーション。
-        内蔵の語り部でも遊べます。OpenAI互換のLLMを繋ぐと、核が自分の声で話します。
+        ペットを孵化して方針を選ぶ。時間は勝手に進む。話しかけると返事が返る。APIキーは任意。
       </p>
       <div className="title-actions">
         <button className="primary" type="button" onClick={() => void startHatch()}>
-          新しいコアを孵化
+          新しく孵化する
         </button>
         {saved && screen === 'title' && (
           <button type="button" onClick={continueGame}>
-            続きから — {saved.name}
+            続きから（{saved.name}）
           </button>
         )}
         <button type="button" className="ghost" onClick={onSettings}>
-          LLM / 設定
+          設定
         </button>
       </div>
     </section>
@@ -82,10 +81,9 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
           e.stopPropagation()
         }}
       >
-        <h2 id="settings-title">語り部設定</h2>
+        <h2 id="settings-title">設定</h2>
         <p className="hint">
-          キーが空なら内蔵語り部（性格ベクトル＋記憶）が核の声を担当します。 OpenAI / Groq / OpenRouter /
-          ローカルOllama など、OpenAI互換なら接続できます。キーはこのブラウザにだけ保存されます。
+          APIキーが空なら内蔵エンジンが返事する。キーはブラウザにだけ保存する。OpenAI互換（Groq、OpenRouter、Ollama）も可。
         </p>
         <label className="check">
           <input

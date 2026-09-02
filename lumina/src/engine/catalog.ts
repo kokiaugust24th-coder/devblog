@@ -55,11 +55,11 @@ export const POLICY_LABEL: Record<PolicyId, string> = {
 }
 
 export const POLICY_HINT: Record<PolicyId, string> = {
-  free: '気分に任せて暮らす。性格が一番よく出る。',
-  train: '自らメニューを組み、身体と反応を鍛える。',
-  study: '世界の仕組みとことばを集めて知性を伸ばす。',
-  social: 'あなたや架空の友と関わり、絆を育てる。',
-  rest: '眠り、眺め、回復する。暴走しにくい。',
+  free: '行動は性格に任せる',
+  train: '特訓の割合を上げる',
+  study: '学習と遠征を多めにする',
+  social: '交流と遊びを多めにする',
+  rest: '休眠と回復を多めにする',
 }
 
 export const VOICE_LABEL: Record<VoiceId, string> = {
@@ -92,11 +92,11 @@ export const ITEM_LABEL: Record<ItemId, string> = {
 }
 
 export const ITEM_HINT: Record<ItemId, string> = {
-  corefood: '満腹を大きく回復する基本食。',
-  starcandy: '機嫌と満腹を同時に上げる。',
-  verse: 'ことばの栄養。知性と機嫌が微増する。',
-  coil: '特訓の効率が一時的に上がる触媒。',
-  cocoon: '深い休眠を促し、活力を戻す。',
+  corefood: '満腹を大きく回復',
+  starcandy: '満腹と機嫌を回復',
+  verse: '機嫌と知性を少し上げる',
+  coil: '特訓の伸びを上げる',
+  cocoon: '休息の回復量を上げる',
 }
 
 export const BODY_IDS: BodyId[] = [
